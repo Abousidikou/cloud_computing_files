@@ -1,0 +1,41 @@
+# ═══════════════════════════════════════════════════════════
+# WORKFLOW VOLONTAIREMENT VULNÉRABLE — EXERCICE DE SÉCURITÉ
+# Identifiez tous les risques de sécurité dans ce fichier
+# ═══════════════════════════════════════════════════════════
+
+name: Deploy Application
+on:
+  pull_request_target:        # RISQUE 1 : ____________________
+    types: [opened, synchronize]
+
+permissions: write-all         # RISQUE 2 : ____________________
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main    # RISQUE 3 : ____________________
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}   # RISQUE 4 : ____________________
+
+      - run: |
+          echo "Deploying PR #${{ github.event.pull_request.number }}"
+          echo "Title: ${{ github.event.pull_request.title }}"     # RISQUE 5 : ____________________
+
+      - uses: some-org/deploy-action@v2    # RISQUE 6 : ____________________
+
+      - name: Deploy to production
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_KEY }}        # RISQUE 7 : ____________________
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET }}
+        run: |
+          cd terraform
+          terraform init
+          terraform apply -auto-approve
+
+# ═══════════════════════════════════════════════════════════
+# QUESTIONS :
+# 1. Identifiez les 7 risques marqués ci-dessus
+# 2. Pour chaque risque, expliquez l'impact potentiel
+# 3. Proposez la correction
+# ═══════════════════════════════════════════════════════════

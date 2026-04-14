@@ -1,0 +1,102 @@
+[
+  {
+    "eventTime": "2025-03-15T08:30:00Z",
+    "eventName": "ConsoleLogin",
+    "userIdentity": {"type": "IAMUser", "userName": "dev-sarah", "arn": "arn:aws:iam::123456789012:user/dev-sarah"},
+    "sourceIPAddress": "185.220.101.42",
+    "responseElements": {"ConsoleLogin": "Success"},
+    "additionalEventData": {"MFAUsed": "No", "LoginTo": "https://console.aws.amazon.com"},
+    "awsRegion": "eu-west-3",
+    "note": "LOGIN SUSPECT — IP russe, sans MFA, dernier login connu vendredi depuis Paris"
+  },
+  {
+    "eventTime": "2025-03-15T08:32:00Z",
+    "eventName": "CreateAccessKey",
+    "userIdentity": {"type": "IAMUser", "userName": "dev-sarah"},
+    "sourceIPAddress": "185.220.101.42",
+    "requestParameters": {"userName": "dev-sarah"},
+    "responseElements": {"accessKey": {"accessKeyId": "AKIANEWKEY12345EXAMPLE", "status": "Active", "userName": "dev-sarah"}},
+    "awsRegion": "eu-west-3"
+  },
+  {
+    "eventTime": "2025-03-15T08:35:00Z",
+    "eventName": "AttachUserPolicy",
+    "userIdentity": {"type": "IAMUser", "userName": "dev-sarah"},
+    "sourceIPAddress": "185.220.101.42",
+    "requestParameters": {"policyArn": "arn:aws:iam::aws:policy/AdministratorAccess", "userName": "dev-sarah"},
+    "awsRegion": "eu-west-3"
+  },
+  {
+    "eventTime": "2025-03-15T08:37:00Z",
+    "eventName": "CreateUser",
+    "userIdentity": {"type": "IAMUser", "userName": "dev-sarah"},
+    "sourceIPAddress": "185.220.101.42",
+    "requestParameters": {"userName": "svc-monitoring-agent"},
+    "responseElements": {"user": {"userName": "svc-monitoring-agent", "userId": "AIDA1234567890EXAMPLE"}},
+    "awsRegion": "eu-west-3",
+    "note": "BACKDOOR — création d'un utilisateur pour maintenir l'accès"
+  },
+  {
+    "eventTime": "2025-03-15T08:37:30Z",
+    "eventName": "CreateAccessKey",
+    "userIdentity": {"type": "IAMUser", "userName": "dev-sarah"},
+    "sourceIPAddress": "185.220.101.42",
+    "requestParameters": {"userName": "svc-monitoring-agent"},
+    "responseElements": {"accessKey": {"accessKeyId": "AKIABACKDOOR12EXAMPLE", "status": "Active", "userName": "svc-monitoring-agent"}},
+    "awsRegion": "eu-west-3"
+  },
+  {
+    "eventTime": "2025-03-15T08:38:00Z",
+    "eventName": "AttachUserPolicy",
+    "userIdentity": {"type": "IAMUser", "userName": "dev-sarah"},
+    "sourceIPAddress": "185.220.101.42",
+    "requestParameters": {"policyArn": "arn:aws:iam::aws:policy/AdministratorAccess", "userName": "svc-monitoring-agent"},
+    "awsRegion": "eu-west-3"
+  },
+  {
+    "eventTime": "2025-03-15T08:40:00Z",
+    "eventName": "RunInstances",
+    "userIdentity": {"type": "IAMUser", "userName": "svc-monitoring-agent"},
+    "sourceIPAddress": "198.51.100.23",
+    "requestParameters": {"instanceType": "p3.16xlarge", "minCount": 5, "maxCount": 5, "imageId": "ami-crypto-miner"},
+    "awsRegion": "us-east-1",
+    "note": "CRYPTOMINING — 5 instances GPU dans une région non utilisée"
+  },
+  {
+    "eventTime": "2025-03-15T08:40:30Z",
+    "eventName": "RunInstances",
+    "userIdentity": {"type": "IAMUser", "userName": "svc-monitoring-agent"},
+    "sourceIPAddress": "198.51.100.23",
+    "requestParameters": {"instanceType": "p3.16xlarge", "minCount": 5, "maxCount": 5},
+    "awsRegion": "ap-southeast-1",
+    "note": "CRYPTOMINING — 5 autres instances dans une deuxième région"
+  },
+  {
+    "eventTime": "2025-03-15T08:45:00Z",
+    "eventName": "GetObject",
+    "userIdentity": {"type": "IAMUser", "userName": "svc-monitoring-agent"},
+    "sourceIPAddress": "198.51.100.23",
+    "requestParameters": {"bucketName": "techcorp-customer-pii", "key": "exports/customers_2024.csv"},
+    "additionalInfo": {"bytesTransferred": 2470000000, "objectsAccessed": 1847},
+    "awsRegion": "eu-west-3",
+    "note": "EXFILTRATION — 2.3 GB de données clients PII téléchargées"
+  },
+  {
+    "eventTime": "2025-03-15T08:50:00Z",
+    "eventName": "StopLogging",
+    "userIdentity": {"type": "IAMUser", "userName": "svc-monitoring-agent"},
+    "sourceIPAddress": "198.51.100.23",
+    "requestParameters": {"name": "techcorp-main-trail"},
+    "awsRegion": "eu-west-3",
+    "note": "DEFENSE EVASION — désactivation de CloudTrail pour couvrir les traces"
+  },
+  {
+    "eventTime": "2025-03-15T08:55:00Z",
+    "eventName": "DeleteTrail",
+    "userIdentity": {"type": "IAMUser", "userName": "svc-monitoring-agent"},
+    "sourceIPAddress": "198.51.100.23",
+    "requestParameters": {"name": "techcorp-backup-trail"},
+    "awsRegion": "eu-west-3",
+    "note": "DEFENSE EVASION — suppression du trail de backup"
+  }
+]

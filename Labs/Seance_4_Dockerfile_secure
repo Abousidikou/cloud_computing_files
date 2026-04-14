@@ -1,0 +1,32 @@
+# ═══ DOCKERFILE SÉCURISÉ — MODÈLE DE RÉFÉRENCE ═══
+# Image minimale avec version pinnée
+FROM python:3.12-slim-bookworm AS builder
+
+WORKDIR /build
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+# Stage final — image propre
+FROM python:3.12-slim-bookworm
+
+# Utilisateur non-root
+RUN groupadd -r appuser && useradd -r -g appuser -d /app -s /sbin/nologin appuser
+
+# Copier les dépendances depuis le builder
+COPY --from=builder /install /usr/local
+
+# Copier l'application uniquement
+WORKDIR /app
+COPY --chown=appuser:appuser app/ .
+
+# Pas de root
+USER appuser
+
+# Healthcheck
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')" || exit 1
+
+# Un seul port nécessaire
+EXPOSE 8080
+
+ENTRYPOINT ["python", "main.py"]

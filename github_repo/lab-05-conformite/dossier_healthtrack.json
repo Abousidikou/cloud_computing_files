@@ -1,0 +1,261 @@
+{
+  "entreprise": "HealthTrack SAS",
+  "description": "Dossier d'audit de conformité — Application de suivi médical",
+
+  "informations_generales": {
+    "raison_sociale": "HealthTrack SAS",
+    "siege_social": "42 rue de la Santé, 75014 Paris, France",
+    "creation": "2022-06-15",
+    "effectif": 25,
+    "secteur": "HealthTech / e-Santé",
+    "chiffre_affaires": "1.2M EUR (2024)",
+    "utilisateurs_actifs": 45000,
+    "patients_suivis": 32000
+  },
+
+  "equipe_technique": {
+    "developpeurs": 5,
+    "ops_devops": 2,
+    "rssi": "1 (temps partiel — 2 jours/semaine)",
+    "dpo": "Non désigné",
+    "equipe_securite": "Aucune (le RSSI gère seul)"
+  },
+
+  "architecture_aws": {
+    "region_principale": "eu-west-1 (Irlande)",
+    "regions_secondaires": [],
+    "compte_aws": "Compte unique (pas de multi-account)",
+    "services": [
+      {
+        "service": "CloudFront",
+        "usage": "CDN pour l'application web",
+        "configuration": {
+          "distribution": "d1abc2def3ghij.cloudfront.net",
+          "protocol": "HTTPS uniquement",
+          "geo_restriction": "Aucune"
+        }
+      },
+      {
+        "service": "ALB (Application Load Balancer)",
+        "usage": "Répartition de charge pour l'API",
+        "configuration": {
+          "scheme": "internet-facing",
+          "listeners": ["HTTPS:443"],
+          "waf": "Non activé"
+        }
+      },
+      {
+        "service": "ECS Fargate",
+        "usage": "API backend (Node.js)",
+        "configuration": {
+          "cluster": "healthtrack-prod",
+          "tasks": 3,
+          "subnet": "Privé",
+          "image_source": "DockerHub public",
+          "scanning": "Non activé"
+        }
+      },
+      {
+        "service": "RDS MySQL 8.0",
+        "usage": "Base de données principale",
+        "configuration": {
+          "instance_class": "db.r5.large",
+          "multi_az": true,
+          "encryption_at_rest": true,
+          "encryption_algorithm": "AES-256 (AWS managed key)",
+          "backup_retention": "7 jours",
+          "publicly_accessible": false,
+          "ssl_enforced": false,
+          "audit_logging": false
+        }
+      },
+      {
+        "service": "S3",
+        "usage": "Stockage des documents patients (ordonnances, résultats labo)",
+        "configuration": {
+          "bucket_name": "healthtrack-patient-documents",
+          "versioning": true,
+          "encryption": "AUCUN — pas de chiffrement activé",
+          "public_access_block": true,
+          "access_logging": false,
+          "lifecycle_policy": "Aucune — rétention indéfinie",
+          "cross_region_replication": false
+        }
+      },
+      {
+        "service": "Cognito",
+        "usage": "Authentification des utilisateurs",
+        "configuration": {
+          "user_pool": "healthtrack-users",
+          "mfa": "Optionnel (non imposé)",
+          "password_policy": "8 caractères minimum, 1 majuscule, 1 chiffre",
+          "social_login": ["Google", "Facebook"],
+          "token_expiry": "1 heure (access), 30 jours (refresh)"
+        }
+      },
+      {
+        "service": "SES (Simple Email Service)",
+        "usage": "Envoi d'emails de notification",
+        "configuration": {
+          "sending_region": "eu-west-1",
+          "verified_domain": "medicloud-corp.example.com"
+        }
+      },
+      {
+        "service": "CloudWatch",
+        "usage": "Logs et métriques applicatives",
+        "configuration": {
+          "log_retention": "Indéfinie",
+          "encryption": "Non chiffré",
+          "alarms": ["CPU > 80%", "5xx errors > 10/min"],
+          "note": "Les logs applicatifs peuvent contenir des PII (emails, noms dans les messages d'erreur)"
+        }
+      },
+      {
+        "service": "SNS",
+        "usage": "Notifications push mobiles",
+        "configuration": {
+          "topics": ["patient-reminders", "appointment-alerts"],
+          "encryption": "Non chiffré"
+        }
+      }
+    ]
+  },
+
+  "services_tiers": [
+    {
+      "service": "Stripe",
+      "localisation": "États-Unis",
+      "donnees_transferees": ["Nom du patient", "Email", "Données carte (tokenisées par Stripe)"],
+      "contrat": "Conditions générales Stripe (pas de DPA spécifique signé)",
+      "mecanisme_transfert": "Data Privacy Framework (DPF)",
+      "certifications": ["PCI DSS Level 1", "SOC 2 Type II"]
+    },
+    {
+      "service": "SendGrid",
+      "localisation": "États-Unis",
+      "donnees_transferees": ["Email patient", "Nom", "Contenu de l'email (rappels de rendez-vous, résultats)"],
+      "contrat": "Conditions générales SendGrid",
+      "mecanisme_transfert": "Aucun mécanisme spécifique mis en place",
+      "certifications": ["SOC 2 Type II"],
+      "note": "Les emails contiennent parfois des résultats médicaux en clair"
+    },
+    {
+      "service": "Google Analytics (GA4)",
+      "localisation": "États-Unis",
+      "donnees_transferees": ["Adresse IP", "Comportement de navigation", "Pages visitées", "Device info"],
+      "contrat": "Conditions Google standard",
+      "mecanisme_transfert": "Aucun (post-Schrems II, plusieurs DPA européennes ont déclaré GA non conforme)",
+      "certifications": [],
+      "note": "L'IP est dite anonymisée par Google mais le dernier octet est tronqué côté serveur Google US"
+    },
+    {
+      "service": "Sentry",
+      "localisation": "États-Unis",
+      "donnees_transferees": ["Stack traces applicatives", "Headers HTTP", "User agent", "IP"],
+      "contrat": "DPA Sentry signé",
+      "mecanisme_transfert": "Clauses Contractuelles Types (SCC)",
+      "certifications": ["SOC 2 Type II"],
+      "note": "Les stack traces contiennent régulièrement des PII : emails dans les messages d'erreur, tokens dans les URLs"
+    },
+    {
+      "service": "Intercom",
+      "localisation": "États-Unis",
+      "donnees_transferees": ["Nom", "Email", "Conversations de support", "Métadonnées de session"],
+      "contrat": "DPA Intercom signé",
+      "mecanisme_transfert": "SCC + DPF",
+      "certifications": ["SOC 2 Type II"],
+      "note": "Les conversations de support contiennent parfois des données de santé partagées par les patients"
+    }
+  ],
+
+  "traitements_de_donnees": [
+    {
+      "finalite": "Suivi médical des patients",
+      "categories_donnees": ["Nom", "Prénom", "Date de naissance", "Email", "Symptômes", "Traitements", "Ordonnances", "Résultats labo"],
+      "categories_personnes": ["Patients"],
+      "base_legale_declaree": "Consentement (case à cocher à l'inscription)",
+      "duree_conservation": "Indéfinie",
+      "destinataires": ["Médecins partenaires", "Personnel HealthTrack"],
+      "transferts_hors_ue": ["Sentry (US)", "Intercom (US)"]
+    },
+    {
+      "finalite": "Facturation et paiement",
+      "categories_donnees": ["Nom", "Email", "Données carte bancaire (tokenisées)"],
+      "categories_personnes": ["Patients payants"],
+      "base_legale_declaree": "Exécution du contrat",
+      "duree_conservation": "Indéfinie",
+      "destinataires": ["Stripe"],
+      "transferts_hors_ue": ["Stripe (US)"]
+    },
+    {
+      "finalite": "Support client",
+      "categories_donnees": ["Nom", "Email", "Conversations de support"],
+      "categories_personnes": ["Patients", "Utilisateurs"],
+      "base_legale_declaree": "Non formalisé",
+      "duree_conservation": "Indéfinie",
+      "destinataires": ["Intercom"],
+      "transferts_hors_ue": ["Intercom (US)"]
+    },
+    {
+      "finalite": "Analyse d'audience web",
+      "categories_donnees": ["IP", "Pages visitées", "Device", "Comportement"],
+      "categories_personnes": ["Tous les visiteurs du site"],
+      "base_legale_declaree": "Consentement cookie (bandeau basique)",
+      "duree_conservation": "26 mois (rétention Google Analytics par défaut)",
+      "destinataires": ["Google"],
+      "transferts_hors_ue": ["Google (US)"]
+    },
+    {
+      "finalite": "Monitoring technique et débogage",
+      "categories_donnees": ["IP", "Headers HTTP", "Stack traces (contiennent parfois des PII)", "Logs d'accès"],
+      "categories_personnes": ["Patients", "Utilisateurs"],
+      "base_legale_declaree": "Non formalisé",
+      "duree_conservation": "Indéfinie",
+      "destinataires": ["Sentry"],
+      "transferts_hors_ue": ["Sentry (US)"]
+    }
+  ],
+
+  "mesures_organisationnelles": {
+    "registre_traitements": "Non formalisé — quelques notes dans un Google Doc partagé",
+    "pia_aipd": "Non réalisée",
+    "politique_securite": "Document de 3 pages rédigé à la création, jamais mis à jour",
+    "formation_personnel": "Aucune formation RGPD dispensée",
+    "procedure_droits_personnes": {
+      "droit_acces": "Réponse manuelle par email — délai moyen 15 jours",
+      "droit_rectification": "Modification dans la base par un développeur sur demande",
+      "droit_effacement": "Marquage 'inactif' dans la base (données non supprimées physiquement)",
+      "droit_portabilite": "Non implémenté",
+      "droit_opposition": "Non formalisé"
+    },
+    "procedure_breach": {
+      "detection": "Alertes CloudWatch basiques (CPU, erreurs 5xx)",
+      "notification_cnil": "Pas de procédure formalisée",
+      "notification_personnes": "Pas de procédure formalisée",
+      "delai_notification": "Non défini"
+    },
+    "sous_traitants": {
+      "contrats_dpa": "Signé uniquement avec Sentry et Intercom",
+      "audits_sous_traitants": "Jamais réalisé",
+      "clauses_contractuelles": "Conditions générales des services utilisés"
+    }
+  },
+
+  "incidents_passes": [
+    {
+      "date": "2024-08-10",
+      "description": "Un développeur a accidentellement exposé un bucket S3 contenant des documents patients pendant 48h",
+      "impact": "~200 documents médicaux potentiellement accessibles",
+      "notification_cnil": "Non — l'incident n'a pas été notifié",
+      "actions_correctives": "Bucket remis en privé, pas d'audit supplémentaire"
+    },
+    {
+      "date": "2025-01-05",
+      "description": "Un patient a demandé la suppression complète de ses données. L'équipe a marqué le compte comme inactif mais les données sont restées en base",
+      "impact": "Non-conformité au droit à l'effacement",
+      "notification_cnil": "Non",
+      "actions_correctives": "Aucune — considéré comme un cas isolé"
+    }
+  ]
+}

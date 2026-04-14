@@ -1,0 +1,17 @@
+# Lock files (LibreOffice)
+.~lock.*
+
+# Cache and generated images
+.img_cache/
+.existing_imgs/
+
+# Python generation scripts (not needed for students)
+generate_pptx.py
+generate_v2.py
+
+# Template file (large)
+modele.pptx
+
+# Python cache
+__pycache__/
+*.pyc

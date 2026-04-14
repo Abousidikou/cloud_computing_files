@@ -1,0 +1,157 @@
+{
+  "exercice": "Reconnaissance OSINT — Données simulées de MediCloud Corp",
+  "instructions": "Ces données simulent les résultats d'une reconnaissance passive. Analysez-les comme si vous les aviez obtenues en situation réelle.",
+
+  "dns_records": {
+    "description": "Résultats de dig et nslookup",
+    "records": [
+      {"type": "A", "name": "medicloud-corp.example.com", "value": "52.84.123.45", "note": "CloudFront distribution"},
+      {"type": "CNAME", "name": "api.medicloud-corp.example.com", "value": "api-prod-1234.eu-west-1.elb.amazonaws.com"},
+      {"type": "CNAME", "name": "staging.medicloud-corp.example.com", "value": "ec2-34-245-67-89.eu-west-1.compute.amazonaws.com"},
+      {"type": "CNAME", "name": "admin.medicloud-corp.example.com", "value": "d1abc2def3ghij.cloudfront.net"},
+      {"type": "CNAME", "name": "docs.medicloud-corp.example.com", "value": "medicloud-docs.s3-website-eu-west-1.amazonaws.com"},
+      {"type": "MX", "name": "medicloud-corp.example.com", "priority": 10, "value": "aspmx.l.google.com"},
+      {"type": "MX", "name": "medicloud-corp.example.com", "priority": 20, "value": "alt1.aspmx.l.google.com"},
+      {"type": "TXT", "name": "medicloud-corp.example.com", "value": "v=spf1 include:_spf.google.com include:amazonses.com ~all"},
+      {"type": "TXT", "name": "_dmarc.medicloud-corp.example.com", "value": "v=DMARC1; p=none; rua=mailto:dmarc@medicloud-corp.example.com"}
+    ]
+  },
+
+  "certificate_transparency": {
+    "description": "Résultats de crt.sh pour %.medicloud-corp.example.com",
+    "certificates": [
+      {"common_name": "*.medicloud-corp.example.com", "issuer": "Let's Encrypt", "not_after": "2025-09-15"},
+      {"common_name": "medicloud-corp.example.com", "issuer": "Let's Encrypt", "not_after": "2025-09-15"},
+      {"common_name": "jenkins.medicloud-corp.example.com", "issuer": "Let's Encrypt", "not_after": "2025-07-20"},
+      {"common_name": "grafana.medicloud-corp.example.com", "issuer": "Let's Encrypt", "not_after": "2025-08-01"},
+      {"common_name": "vault.medicloud-corp.example.com", "issuer": "Let's Encrypt", "not_after": "2025-08-01"},
+      {"common_name": "kibana.medicloud-corp.example.com", "issuer": "Let's Encrypt", "not_after": "2024-12-01", "note": "CERTIFICAT EXPIRÉ — service peut-être abandonné"},
+      {"common_name": "old-api.medicloud-corp.example.com", "issuer": "Let's Encrypt", "not_after": "2024-06-30", "note": "CERTIFICAT EXPIRÉ — ancienne API"}
+    ]
+  },
+
+  "s3_buckets": {
+    "description": "Résultats de tests d'accès S3 sans authentification",
+    "results": [
+      {
+        "bucket": "medicloud-corp-public",
+        "access": "ListBucket OK — OUVERT",
+        "object_count": 132,
+        "sample_objects": [
+          {"key": "assets/logo.png", "size": "45 KB", "risk": "Faible"},
+          {"key": "assets/brochure-2025.pdf", "size": "2.1 MB", "risk": "Faible"},
+          {"key": "uploads/patient-forms/", "size": "—", "risk": "CRITIQUE — formulaires patients"},
+          {"key": "backup-db-20250315.sql.gz", "size": "340 MB", "risk": "CRITIQUE — dump base de données"},
+          {"key": "config/app-config.json", "size": "4 KB", "risk": "HAUTE — fichier de configuration"},
+          {"key": ".env.production.bak", "size": "1 KB", "risk": "CRITIQUE — variables d'environnement"}
+        ]
+      },
+      {
+        "bucket": "medicloud-corp-backup",
+        "access": "AccessDenied",
+        "note": "Le bucket existe mais n'est pas public"
+      },
+      {
+        "bucket": "medicloud-corp-dev",
+        "access": "NoSuchBucket",
+        "note": "Le bucket n'existe pas"
+      },
+      {
+        "bucket": "medicloud-corp-logs",
+        "access": "ListBucket OK — OUVERT",
+        "object_count": 8453,
+        "sample_objects": [
+          {"key": "access-logs/2025-03-15.log", "size": "12 MB", "risk": "HAUTE — logs d'accès avec IPs et user-agents"},
+          {"key": "error-logs/2025-03-14.log", "size": "3 MB", "risk": "HAUTE — stack traces avec données internes"}
+        ]
+      },
+      {
+        "bucket": "medicloud-corp-uploads",
+        "access": "AccessDenied",
+        "note": "Le bucket existe mais n'est pas public"
+      }
+    ]
+  },
+
+  "github_findings": {
+    "description": "Résultats de recherche GitHub",
+    "results": [
+      {
+        "type": "repository",
+        "name": "medicloud-corp/frontend",
+        "visibility": "public",
+        "note": "Repo frontend React, pas de secrets apparents"
+      },
+      {
+        "type": "repository",
+        "name": "medicloud-corp/infra-terraform",
+        "visibility": "private",
+        "note": "Repo privé MAIS un fork public existe par un ex-employé"
+      },
+      {
+        "type": "commit",
+        "repo": "ex-employee-fork/infra-terraform",
+        "sha": "abc1234",
+        "message": "fix: remove hardcoded AWS keys",
+        "date": "2024-11-20",
+        "diff_preview": "- aws_access_key_id = \"AKIAIOSFODNN7EXAMPLE\"\n- aws_secret_access_key = \"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\"",
+        "risk": "CRITIQUE — les clés sont dans l'historique Git même après suppression"
+      },
+      {
+        "type": "commit",
+        "repo": "medicloud-corp/frontend",
+        "sha": "def5678",
+        "message": "add firebase config",
+        "date": "2025-01-10",
+        "diff_preview": "+ const firebaseConfig = {\n+   apiKey: \"AIzaSyBxxxxxxxxxxxxxxxxxxxxxxx\",\n+   authDomain: \"medicloud.firebaseapp.com\"",
+        "risk": "MOYENNE — clé API Firebase exposée (limitée mais indexable)"
+      }
+    ]
+  },
+
+  "google_dorks": {
+    "description": "Résultats simulés de recherches Google avancées",
+    "results": [
+      {
+        "query": "site:github.com \"medicloud-corp\" password",
+        "findings": 2,
+        "details": "Un fichier .env committé avec DATABASE_URL contenant user:password"
+      },
+      {
+        "query": "site:pastebin.com \"medicloud-corp\"",
+        "findings": 1,
+        "details": "Un paste de 2024 avec des notes de réunion internes mentionnant des IPs de production"
+      },
+      {
+        "query": "site:trello.com \"medicloud-corp\"",
+        "findings": 1,
+        "details": "Board Trello public 'MediCloud Sprint Board' avec des tickets mentionnant des vulnérabilités non corrigées"
+      },
+      {
+        "query": "\"medicloud-corp\" filetype:env",
+        "findings": 0,
+        "details": "Aucun résultat"
+      }
+    ]
+  },
+
+  "shodan_simulation": {
+    "description": "Résultats simulés d'une recherche Shodan",
+    "results": [
+      {
+        "ip": "34.245.67.89",
+        "hostname": "staging.medicloud-corp.example.com",
+        "ports": [22, 80, 443, 3000, 5432, 8080, 9090],
+        "services": {
+          "22": {"service": "OpenSSH 8.9", "note": "SSH ouvert au public"},
+          "80": {"service": "nginx/1.18.0", "note": "Redirige vers 443"},
+          "443": {"service": "nginx/1.18.0", "note": "Application staging"},
+          "3000": {"service": "Grafana v9.5.1", "note": "OUVERT — dashboard monitoring sans auth"},
+          "5432": {"service": "PostgreSQL 14.5", "note": "CRITIQUE — base de données exposée sur Internet"},
+          "8080": {"service": "Jenkins 2.401", "note": "HAUTE — interface CI/CD exposée"},
+          "9090": {"service": "Prometheus", "note": "Métriques exposées publiquement"}
+        }
+      }
+    ]
+  }
+}

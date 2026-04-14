@@ -1,0 +1,10 @@
+FROM ubuntu:latest
+RUN apt-get update && apt-get install -y python3 python3-pip curl wget vim nano
+ENV DATABASE_PASSWORD=SuperSecret123!
+ENV AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+ENV AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+COPY . /app
+WORKDIR /app
+RUN pip3 install flask requests
+EXPOSE 22 80 443 3306 8080
+CMD ["python3", "app.py"]

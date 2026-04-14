@@ -1,0 +1,101 @@
+{
+  "exercice": "Audit de Politiques IAM — Trouvez les failles",
+  "instructions": "Pour chaque politique ci-dessous, identifiez les problèmes de sécurité et proposez une correction.",
+
+  "politique_A": {
+    "nom": "DeveloperPolicy — Politique d'un développeur",
+    "policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+        }
+      ]
+    },
+    "questions": [
+      "Quel est le problème principal ?",
+      "Quel principe de sécurité est violé ?",
+      "Proposez une politique corrigée pour un développeur"
+    ]
+  },
+
+  "politique_B": {
+    "nom": "CI-CD-Pipeline — Politique du pipeline de déploiement",
+    "policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": [
+            "iam:CreateUser",
+            "iam:CreateAccessKey",
+            "iam:AttachUserPolicy",
+            "iam:PutUserPolicy"
+          ],
+          "Resource": "*"
+        },
+        {
+          "Effect": "Allow",
+          "Action": "sts:AssumeRole",
+          "Resource": "*"
+        }
+      ]
+    },
+    "questions": [
+      "Pourquoi est-ce dangereux qu'un pipeline CI/CD puisse créer des utilisateurs IAM ?",
+      "Que signifie sts:AssumeRole sur Resource * ?",
+      "Comment un attaquant pourrait exploiter cette politique ?"
+    ]
+  },
+
+  "politique_C": {
+    "nom": "CrossAccountRole — Trust Policy d'un rôle cross-account",
+    "policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": {
+            "AWS": "*"
+          },
+          "Action": "sts:AssumeRole"
+        }
+      ]
+    },
+    "questions": [
+      "Que signifie Principal AWS * dans une Trust Policy ?",
+      "Quel est le risque concret ?",
+      "Comment corriger cette Trust Policy ?"
+    ]
+  },
+
+  "politique_D": {
+    "nom": "S3ReadPolicy — Politique d'accès S3 avec conditions",
+    "policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AllowS3Access",
+          "Effect": "Allow",
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject",
+            "s3:DeleteObject",
+            "s3:ListBucket"
+          ],
+          "Resource": [
+            "arn:aws:s3:::*"
+          ]
+        }
+      ]
+    },
+    "questions": [
+      "Cette politique est-elle trop permissive ? Pourquoi ?",
+      "Quels buckets sont accessibles avec Resource arn:aws:s3:::* ?",
+      "Comment restreindre à un seul bucket spécifique ?",
+      "Faut-il autoriser DeleteObject pour un accès en lecture ?"
+    ]
+  }
+}
